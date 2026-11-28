@@ -7,7 +7,7 @@ set -e
 cmd=$(basename $0)
 
 choose() {
-	local query="${@-""}"
+	local query="${*-""}"
 	(
 		date
 		ps -ef | grep -v "${cmd}"
@@ -23,8 +23,9 @@ choose() {
 			--bind="ctrl-r:reload(date; ps -ef | grep -v \"${cmd}\")" \
 			--bind='ctrl-x:preview(ps --forest {2})' \
 			--bind='ctrl-/:change-preview-window(hidden|)' \
+			--bind='ctrl-w:toggle-preview-wrap' \
 			--bind="enter:execute(kill -9 {2})+reload(date; ps -ef | grep -v \"${cmd}\")" \
-			--preview-window='down,50%,wrap' \
+			--preview-window="down,50%,nowrap" \
 			--preview "$cmd --show {2}" \
 			--query "$query" ||
 		true
@@ -38,7 +39,7 @@ show() {
 		# -c disable compaction of subtrees
 		pstree -p $pid -s -H $pid -l -n -a -T
 	else
-		pstree -p $pid
+		pstree -g 3 -p $pid
 	fi
 }
 
