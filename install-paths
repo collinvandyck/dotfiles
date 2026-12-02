@@ -110,6 +110,7 @@ symlink ~/.dotfiles/git/.gitignore_global ~
 symlink ~/.dotfiles/git/tigrc ~/.tigrc
 symlink ~/.dotfiles/hammerspoon ~/.hammerspoon
 symlink ~/.dotfiles/idea/.ideavimrc ~/.ideavimrc
+symlink ~/.dotfiles/jq/.jq ~/.jq
 symlink ~/.dotfiles/kitty ~/.config/kitty
 symlink ~/.dotfiles/lsd ~/.config/lsd
 symlink ~/.dotfiles/mutagen/.mutagen.yml ~/.mutagen.yml
