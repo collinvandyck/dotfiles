@@ -123,9 +123,7 @@
     "superpowers@superpowers-marketplace": true,
     "typescript-lsp@claude-plugins-official": false,
     "typescript-native@dotfiles": true,
-    "temporal@temporal-marketplace": true,
-    "plannotator@plannotator": true,
-    "plannotator-run@plannotator": true
+    "temporal@temporal-marketplace": true
   },
   "extraKnownMarketplaces": {
     "temporal-marketplace": {
@@ -138,12 +136,6 @@
       "source": {
         "source": "directory",
         "path": "/Users/collin/.dotfiles/ai/claude/code/plugins"
-      }
-    },
-    "plannotator": {
-      "source": {
-        "source": "github",
-        "repo": "backnotprop/plannotator"
       }
     }
   },
