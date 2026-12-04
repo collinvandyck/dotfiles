@@ -60,6 +60,12 @@ for l in ~/.claude/skills/*; do
 	fi
 done
 
+# bin/claude adds ~/code/temporal to every session, so its CLAUDE.md applies to all temporal work.
+prompts=~/code/temporal/temporal-claude-prompts
+if [[ -f $prompts/CLAUDE.md ]]; then
+	~/.dotfiles/bin/symlink "$prompts/CLAUDE.md" ~/code/temporal/CLAUDE.md
+fi
+
 # hooks/ is a real dir (herdr installs its managed hooks there), so we link our
 # own hook files in individually rather than symlinking the whole directory.
 mkdir -p ~/.claude/hooks
