@@ -40,6 +40,8 @@ ln -sf ~/.dotfiles/ai/claude/code/commands ~/.claude/
 [[ -L ~/.claude/skills ]] && rm ~/.claude/skills
 mkdir -p ~/.claude/skills
 for s in ~/.dotfiles/ai/claude/code/skills/*; do
+	# a synced/ left in the repo by the old whole-dir link must not be linked back in
+	[[ "$(basename "$s")" == synced ]] && continue
 	ln -sfn "$s" ~/.claude/skills/"$(basename "$s")"
 done
 # drop links to skills that were removed from the repo
