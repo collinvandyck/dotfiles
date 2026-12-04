@@ -184,6 +184,7 @@ brew install --quiet --yes --formula \
 	pi-coding-agent \
 	pipx \
 	plaid/plaid-cli/plaid \
+	presenterm \
 	protobuf \
 	pstree \
 	pyenv \
