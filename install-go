@@ -29,6 +29,10 @@ go install -tags 'sqlite' github.com/golang-migrate/migrate/v4/cmd/migrate@lates
 echo "Installing charm mods"
 # go install github.com/charmbracelet/mods@latest
 
+# The module moved to /v2, so the bare path still resolves to v1.5.2, whose glamour lacks the tokyo-night style.
+echo "Installing glow"
+go install github.com/charmbracelet/glow/v2@latest
+
 echo "Installing codesearch"
 go install "github.com/boyter/cs@$(~/.dotfiles/bin/dotfiles-version codesearch)"
 
