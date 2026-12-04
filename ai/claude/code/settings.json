@@ -78,7 +78,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash '/Users/collin/.claude/hooks/mermaid-diagram-check.sh'",
+            "command": "sh \"$HOME/.dotfiles/ai/claude/code/hooks/mermaid-diagram-check.sh\"",
             "timeout": 10
           }
         ]
@@ -88,7 +88,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh '/Users/collin/.claude/hooks/ct-safety-guard.sh'",
+            "command": "sh \"$HOME/.dotfiles/ai/claude/code/hooks/ct-safety-guard.sh\"",
             "timeout": 10
           }
         ]

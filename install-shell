@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+
+# Lightweight setup for throwaway Linux boxes (Coder workspaces, VMs): zsh, the
+# handful of tools .init.zsh hooks into, and the dotfile links a shell needs.
+# Use install-all for a full machine.
+
+set -euo pipefail
+
+cd ~/.dotfiles
+
+if [[ -z "${SKIP_APT:-}" ]]; then
+	sudo apt-get update
+	sudo apt-get install -y zsh direnv zoxide ripgrep fd-find bat just git-delta
+fi
+
+mkdir -p ~/.local/bin
+# Ubuntu renames these to avoid package conflicts.
+command -v fdfind &>/dev/null && ln -sf "$(command -v fdfind)" ~/.local/bin/fd
+command -v batcat &>/dev/null && ln -sf "$(command -v batcat)" ~/.local/bin/bat
+
+# apt's fzf is too old for `fzf --zsh`, so use upstream.
+if [[ ! -d ~/.fzf ]]; then
+	git clone --depth 1 https://github.com/junegunn/fzf.git ~/.fzf
+	~/.fzf/install --bin
+fi
+[[ -f ~/.fzf.zsh ]] || echo 'eval "$(~/.fzf/bin/fzf --zsh)"' >~/.fzf.zsh
+
+if ! command -v starship &>/dev/null; then
+	curl -sS https://starship.rs/install.sh | sh -s -- -y -b ~/.local/bin
+fi
+
+ln -sf ~/.dotfiles/zsh/.zshrc ~/.zshrc
+ln -sf ~/.dotfiles/zsh/.zshenv ~/.zshenv
+ln -sf ~/.dotfiles/zsh/.zprofile ~/.zprofile
+
+mkdir -p ~/.config ~/.ssh/control
+chmod 700 ~/.ssh
+chmod 600 ~/.dotfiles/ssh/config
+
+symlink() { ~/.dotfiles/bin/symlink "$@"; }
+# Coder writes its own ~/.gitconfig (gh credential helper). Git reads the XDG
+# file first and ~/.gitconfig second, so both apply and Coder's entries win.
+mkdir -p ~/.config/git
+symlink ~/.dotfiles/git/.gitconfig ~/.config/git/config
+symlink ~/.dotfiles/git/.gitignore_global ~/.gitignore_global
+symlink ~/.dotfiles/ssh/config ~/.ssh/config
+symlink ~/.dotfiles/starship/starship.toml ~/.config/starship.toml
+symlink ~/.dotfiles/direnv ~/.config/direnv
+symlink ~/.dotfiles/ripgrep/.ripgrep.conf ~/.ripgrep.conf
+symlink ~/.dotfiles/jq/.jq ~/.jq
+
+if [[ "$SHELL" != *zsh ]]; then
+	sudo chsh -s "$(command -v zsh)" "$USER"
+fi
+
+echo "done. start a new shell or run: exec zsh"

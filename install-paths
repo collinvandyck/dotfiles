@@ -33,7 +33,17 @@ ln -sf ~/.dotfiles/ai/claude/code/settings.json ~/.claude/
 ln -sf ~/.dotfiles/ai/claude/code/CLAUDE.md ~/.claude/
 ln -sf ~/.dotfiles/ai/claude/code/agents ~/.claude/
 ln -sf ~/.dotfiles/ai/claude/code/commands ~/.claude/
-ln -sf ~/.dotfiles/ai/claude/code/skills ~/.claude/
+
+# Claude Code creates ~/.claude/skills/synced for org-synced skills, so on a
+# machine where it ran before this script the dir is real and ln can't replace
+# it. Link each skill into it instead.
+if [[ -d ~/.claude/skills && ! -L ~/.claude/skills ]]; then
+	for s in ~/.dotfiles/ai/claude/code/skills/*; do
+		ln -sfn "$s" ~/.claude/skills/
+	done
+else
+	ln -sfn ~/.dotfiles/ai/claude/code/skills ~/.claude/skills
+fi
 
 # hooks/ is a real dir (herdr installs its managed hooks there), so we link our
 # own hook files in individually rather than symlinking the whole directory.
