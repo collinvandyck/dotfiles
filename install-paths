@@ -34,16 +34,20 @@ ln -sf ~/.dotfiles/ai/claude/code/CLAUDE.md ~/.claude/
 ln -sf ~/.dotfiles/ai/claude/code/agents ~/.claude/
 ln -sf ~/.dotfiles/ai/claude/code/commands ~/.claude/
 
-# Claude Code creates ~/.claude/skills/synced for org-synced skills, so on a
-# machine where it ran before this script the dir is real and ln can't replace
-# it. Link each skill into it instead.
-if [[ -d ~/.claude/skills && ! -L ~/.claude/skills ]]; then
-	for s in ~/.dotfiles/ai/claude/code/skills/*; do
-		ln -sfn "$s" ~/.claude/skills/
-	done
-else
-	ln -sfn ~/.dotfiles/ai/claude/code/skills ~/.claude/skills
-fi
+# Claude Code keeps org-synced skills in ~/.claude/skills/synced, so the dir
+# stays real and we link each skill into it. Linking the whole dir would make
+# Claude Code write synced/ into this repo.
+[[ -L ~/.claude/skills ]] && rm ~/.claude/skills
+mkdir -p ~/.claude/skills
+for s in ~/.dotfiles/ai/claude/code/skills/*; do
+	ln -sfn "$s" ~/.claude/skills/"$(basename "$s")"
+done
+# drop links to skills that were removed from the repo
+for l in ~/.claude/skills/*; do
+	if [[ -L "$l" && ! -e "$l" && "$(readlink "$l")" == "$HOME/.dotfiles/"* ]]; then
+		rm "$l"
+	fi
+done
 
 # hooks/ is a real dir (herdr installs its managed hooks there), so we link our
 # own hook files in individually rather than symlinking the whole directory.
