@@ -141,6 +141,21 @@ convert-x86_64() {
 	fi
 )
 
+# lazygit. apt's is several releases behind, so use the upstream release.
+(
+	echo "checking lazygit"
+	lazygit_version="$(~/.dotfiles/bin/dotfiles-version lazygit)"
+	if ! [[ "$(lazygit --version 2>/dev/null || true)" == *"version=${lazygit_version},"* ]]; then
+		cd "$(mktemp -d)"
+		case "$(uname -m)" in
+		aarch64) arch=arm64 ;;
+		*) arch="$(uname -m)" ;;
+		esac
+		curl -fsSL "https://github.com/jesseduffield/lazygit/releases/download/v${lazygit_version}/lazygit_${lazygit_version}_linux_${arch}.tar.gz" | tar -xz lazygit
+		sudo install -m 0755 lazygit /usr/local/bin/lazygit
+	fi
+)
+
 # starship prompt
 (
 	echo "checking starship"

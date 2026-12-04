@@ -5,6 +5,7 @@
 go=1.26.0
 nvim=v0.11.1
 bottom=0.9.6
+lazygit=0.67.0
 
 # Go tools
 golint=v1.51.2
