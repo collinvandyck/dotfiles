@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+
+# Install Tailscale on Debian or Ubuntu. Nothing runs this automatically.
+
+set -euo pipefail
+
+# shellcheck source=/dev/null
+. /etc/os-release
+
+# Exit node stuff
+ts_conf=/etc/sysctl.d/99-tailscale.conf
+if ! [ -f $ts_conf ]; then
+	echo 'net.ipv4.ip_forward = 1' | sudo tee -a $ts_conf
+	echo 'net.ipv6.conf.all.forwarding = 1' | sudo tee -a $ts_conf
+	sudo sysctl -p $ts_conf
+fi
+
+repo="https://pkgs.tailscale.com/stable/${ID}/${VERSION_CODENAME}"
+sudo mkdir -p --mode=0755 /usr/share/keyrings
+curl -fsSL "${repo}.noarmor.gpg" | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null
+curl -fsSL "${repo}.tailscale-keyring.list" | sudo tee /etc/apt/sources.list.d/tailscale.list
+sudo apt-get update && sudo apt-get install -y tailscale tailscale-nginx-auth
+
+# sudo tailscale up --advertise-exit-node || true
+sudo tailscale up || true
+sudo systemctl enable --now tailscale.nginx-auth.socket

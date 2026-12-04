@@ -2,9 +2,6 @@
 
 set -euo pipefail
 
-# Parse comma-separated node versions into array
-IFS=',' read -ra node_versions <<<"$(~/.dotfiles/bin/dotfiles-version node)"
-
 get-nvm-version() {
 	if [ -d ~/.nvm ]; then
 		(cd ~/.nvm && git describe --tags)
@@ -21,11 +18,9 @@ fi
 # shellcheck source=/dev/null.
 source ~/.nvm/nvm.sh
 
-for nv in "${node_versions[@]}"; do
-	nvm install "$nv"
-done
-
-nvm alias default 22.17.1
+# "node" is nvm's alias for the newest release.
+nvm install node
+nvm alias default node
 
 npm install --global yarn
 npm install -g bash-language-server
