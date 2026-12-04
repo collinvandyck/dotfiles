@@ -39,6 +39,10 @@ go install "github.com/boyter/cs@$(~/.dotfiles/bin/dotfiles-version codesearch)"
 echo "Installing gpterm"
 go install github.com/collinvandyck/gpterm/cmd/gpterm@latest
 
+# ai/claude/code/settings.json runs it as the Claude Code status line
+echo "Installing claude-statusline"
+go install github.com/collinvandyck/claude-utils/claude-statusline@latest
+
 # we have to install task manually since it's not in apt
 task_version="$(~/.dotfiles/bin/dotfiles-version task)"
 if [[ $(task --version 2>/dev/null | grep -o "$task_version") != "$task_version" ]]; then
