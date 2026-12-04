@@ -5,7 +5,7 @@ set -euo pipefail
 # explicitly a bash script to avoid inheriting aliases for things like lsd.
 
 # use bash for claude code sessions
-export CLAUDE_CODE_SHELL=bash
+export CLAUDE_CODE_SHELL=/bin/bash
 # instruct claude to pick up system prompts in added directories
 export CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1
 
