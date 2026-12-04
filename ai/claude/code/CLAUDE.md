@@ -71,8 +71,9 @@ It should look like this — the emoji line has fewer characters but the same ce
 
 ## Artifacts
 
-These override the artifact design guidance on page width and layout.
+These override the artifact guidance on artifact type, page width, and layout.
 
+- Build an artifact as a plain HTML page that you write, even when the artifact guide points a document, report, or write-up at the Docs type. Use the Docs type only when I ask for a doc. The Docs viewer controls the layout, so the rules below can't be applied there. It has a fixed text column, and only table cells take a background color.
 - Don't wrap the page in a narrow centered container or cap its width. Let content fill the viewport; I resize my browser window to get the width I want.
 - Use multiple columns only when the content has parts that belong side by side, such as a before/after comparison, a step and its command, or a reference panel next to a procedure. Don't move asides, notes, or code into a margin column to fill space. A short aside goes under its paragraph as a callout.
 - Tables, diagrams, and code blocks use the full width.
