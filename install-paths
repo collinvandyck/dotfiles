@@ -44,9 +44,18 @@ for s in ~/.dotfiles/ai/claude/code/skills/*; do
 	[[ "$(basename "$s")" == synced ]] && continue
 	ln -sfn "$s" ~/.claude/skills/"$(basename "$s")"
 done
-# drop links to skills that were removed from the repo
+# temporal-utils skills, when that repo is checked out. They go last so they win
+# over any link to them that the old whole-dir link left in this repo.
+utils=~/code/temporal/temporal-utils
+if [[ -d $utils/ai/skills ]]; then
+	for s in "$utils"/ai/skills/*; do
+		ln -sfn "$s" ~/.claude/skills/"$(basename "$s")"
+	done
+fi
+# drop links to skills that were removed from either repo
 for l in ~/.claude/skills/*; do
-	if [[ -L "$l" && ! -e "$l" && "$(readlink "$l")" == "$HOME/.dotfiles/"* ]]; then
+	target="$(readlink "$l" || true)"
+	if [[ -L "$l" && ! -e "$l" && ("$target" == "$HOME/.dotfiles/"* || "$target" == "$utils/"*) ]]; then
 		rm "$l"
 	fi
 done
