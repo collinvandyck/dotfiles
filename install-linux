@@ -149,6 +149,22 @@ convert-x86_64() {
 	fi
 )
 
+# rex. The installer adds Superlogical's apt repo, so apt handles updates after the first run.
+(
+	echo "checking rex"
+	# Debian's unrelated Perl rex has no `version` subcommand, so this only matches Superlogical's.
+	if ! rex version 2>/dev/null | grep -q '^rex '; then
+		curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh
+	fi
+	# A personal server that starts at boot. Needs a running systemd, which containers often lack.
+	if [ -d /run/systemd/system ]; then
+		export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+		if ! systemctl --user is-enabled rex.socket &>/dev/null; then
+			rex server install
+		fi
+	fi
+)
+
 # bash-language-server
 (
 	echo "checking bash-language-server"
