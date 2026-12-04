@@ -78,6 +78,7 @@ if [[ -z "${SKIP_APT:-}" ]]; then
 		xsel \
 		zoxide \
 		zsh \
+		zsh-autosuggestions \
 		;
 
 	if [[ "$(uname -a)" =~ WSL2 ]]; then

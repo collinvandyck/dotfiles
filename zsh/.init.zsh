@@ -32,13 +32,14 @@ if [[ -d ~/.docker/completions/ ]]; then
 	fpath=(~/.docker/completions $fpath)
 fi
 
+# Use emacs keybindings (zsh defaults to vi mode when EDITOR=vim/nvim). This must come before the files below, or
+# their bindkey calls land in viins when EDITOR is already exported by the parent shell.
+bindkey -e
+
 for f in ~/.dotfiles/zsh/*.zsh; do source "$f"; done
 
 # Initialize completion system (required for compdef used by many tools)
 autoload -Uz compinit && compinit
-
-# Use emacs keybindings (zsh defaults to vi mode when EDITOR=vim/nvim)
-bindkey -e
 
 source-if() { [[ -f "$1" ]] && source "$1"; }
 cmd_exists() { command -v "$1" &>/dev/null; }
@@ -67,6 +68,7 @@ init-mise() {
 init-completions() {
 	source-if "/opt/homebrew/opt/git-extras/share/git-extras/git-extras-completion.zsh"
 	source-if "/opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+	source-if "/usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 }
 init-cloud-tools() {
 	source-if ~/.cloud-tools/ct_setup_shell.sh
