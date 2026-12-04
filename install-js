@@ -3,14 +3,20 @@
 set -euo pipefail
 
 get-nvm-version() {
-	if [ -d ~/.nvm ]; then
+	if [ -d ~/.nvm/.git ]; then
 		(cd ~/.nvm && git describe --tags)
 	fi
 }
 
+# nvm's installer picks $XDG_CONFIG_HOME/nvm when that is set, and it appends a loader to the
+# shell profile, which is a symlink into this repo. direnv/lib/nvm.sh loads nvm from ~/.nvm,
+# so pin the directory and give the installer no profile to edit.
+export NVM_DIR="$HOME/.nvm"
+mkdir -p "$NVM_DIR"
+
 nvm_version="$(~/.dotfiles/bin/dotfiles-version nvm)"
 if ! [ "$(get-nvm-version)" = "$nvm_version" ]; then
-	curl -o- "https://raw.githubusercontent.com/nvm-sh/nvm/${nvm_version}/install.sh" | bash
+	curl -o- "https://raw.githubusercontent.com/nvm-sh/nvm/${nvm_version}/install.sh" | PROFILE=/dev/null bash
 else
 	echo "nvm ${nvm_version} already installed"
 fi
