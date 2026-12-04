@@ -15,4 +15,4 @@ task=3.27.1
 atuin=18.13.3
 
 # Node
-nvm=v0.39.3
+nvm=v0.41.0
