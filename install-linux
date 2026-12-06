@@ -81,6 +81,12 @@ if [[ -z "${SKIP_APT:-}" ]]; then
 		zsh-autosuggestions \
 		;
 
+	# Ubuntu's docker.io (the Coder image ships it) has no compose or buildx plugin. Docker's own
+	# docker-ce packages bundle theirs and conflict with these, so only add them alongside docker.io.
+	if dpkg-query -W -f '${Status}' docker.io 2>/dev/null | grep -q 'ok installed'; then
+		sudo apt install -y docker-compose-v2 docker-buildx
+	fi
+
 	if [[ "$(uname -a)" =~ WSL2 ]]; then
 		sudo apt install -y linux-tools-generic
 	fi
