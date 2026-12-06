@@ -1,0 +1,20 @@
+# Adapted from oo7's server/data/oo7-daemon.service.in for a cargo install. Its PrivateUsers,
+# Private*, and Protect* settings are dropped: a user manager needs an unprivileged user
+# namespace for them, and Ubuntu's AppArmor userns restriction makes the unit fail to start.
+[Unit]
+Description=Secret service (oo7 implementation)
+
+[Service]
+Type=dbus
+BusName=org.freedesktop.secrets
+StandardError=journal
+ExecStart=%h/.cargo/bin/oo7-daemon
+Restart=on-failure
+TimeoutStartSec=30s
+TimeoutStopSec=30s
+ImportCredential=oo7.keyring-encryption-password
+NoNewPrivileges=true
+MemoryDenyWriteExecute=yes
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+
+# oo7-daemon provides the Secret Service (org.freedesktop.secrets) on headless Linux, where nothing
+# else does, so tools that use the system keyring (access caches its Okta token there) can. The
+# login keyring is unlocked at start from an encrypted systemd credential instead of a login
+# password, and D-Bus starts the daemon on first use.
+
+set -euo pipefail
+
+if [[ "$(uname -s)" != Linux || ! -d /run/systemd/system ]]; then
+	echo "oo7: needs Linux with a running systemd, skipping"
+	exit 0
+fi
+if command -v gnome-keyring-daemon &>/dev/null; then
+	echo "oo7: gnome-keyring is installed and already provides the Secret Service, skipping"
+	exit 0
+fi
+# ImportCredential= loading from the user credstore arrived in systemd v258.
+if (($(systemctl --version | awk 'NR == 1 { print $2 }') < 258)); then
+	echo "oo7: needs systemd 258 or newer to unlock its keyring, skipping"
+	exit 0
+fi
+
+export PATH="$HOME/.cargo/bin:$PATH"
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
+version="$(~/.dotfiles/bin/dotfiles-version oo7)"
+if [[ "$(oo7-daemon --version 2>/dev/null || true)" != "oo7-daemon ${version}" ]]; then
+	cargo install --locked oo7-daemon --version "$version"
+fi
+
+cred=~/.config/credstore.encrypted/oo7.keyring-encryption-password
+if [[ ! -f $cred ]]; then
+	mkdir -p "$(dirname "$cred")"
+	chmod 700 "$(dirname "$cred")"
+	head -c 32 /dev/urandom | base64 -w0 |
+		systemd-creds encrypt --user --name=oo7.keyring-encryption-password - "$cred"
+	chmod 600 "$cred"
+fi
+
+~/.dotfiles/bin/symlink ~/.dotfiles/oo7/oo7-daemon.service ~/.config/systemd/user/oo7-daemon.service
+~/.dotfiles/bin/symlink ~/.dotfiles/oo7/org.freedesktop.secrets.service \
+	~/.local/share/dbus-1/services/org.freedesktop.secrets.service
+systemctl --user daemon-reload

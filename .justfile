@@ -8,7 +8,7 @@ export CARGO_TARGET_DIR := env("HOME") / ".cache/dr-target"
 default:
     @just --list --unsorted
 
-shell-scripts := "install-all install-common install-darwin install-homebrew install-js install-k8s install-launchd install-linux install-paths install-rust install-systemd install-tailscale install-go bin/dotfiles-version bin/symlink bin/update bin/ghosttyctl"
+shell-scripts := "install-all install-common install-darwin install-homebrew install-js install-k8s install-launchd install-linux install-paths install-rust install-systemd install-tailscale install-oo7 install-go bin/dotfiles-version bin/symlink bin/update bin/ghosttyctl"
 
 install:
     ./install-all
