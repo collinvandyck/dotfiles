@@ -1,7 +1,7 @@
 ---
 name: local-pr-review
 description: Perform a local review of a PR
-allowed-tools: Bash, Read, Write, WebFetch, Artifact, Skill(writing-mermaid-diagrams), Skill(artifact-design), Skill(artifact-capabilities), Skill(artifact-diagramming)
+allowed-tools: Bash, Read, Write, WebFetch, Skill(writing-mermaid-diagrams), mcp__claude-artifacts__guide, mcp__claude-artifacts__describe_capabilities, mcp__claude-artifacts__list_artifacts, mcp__claude-artifacts__read_artifact, mcp__claude-artifacts__get_artifact, mcp__claude-artifacts__publish_files, mcp__claude-artifacts__read_declaration, mcp__claude-artifacts__declare_capabilities
 disable-model-invocation: true
 argument-hint: "<PR number or url>"
 ---
@@ -73,9 +73,9 @@ Before you report a cross-repo finding, state which source you verified against 
 
 ## Before writing
 
-1. Call the Artifact tool with `action: "quickstart"`, `intent: "other"`, `design_systems: false`, and follow what it says. The artifact rules in CLAUDE.md override its layout advice: full-width page, one column unless content belongs side by side, and never a grid or flex container on running text.
-2. Load the `artifact-capabilities` skill and read `db.d.ts`, `user.d.ts`, and `comments.d.ts` from it before writing any `claude.use(...)` code.
-3. Check for an earlier review of this PR. In this conversation, reuse the same file path. Otherwise run Artifact `list` and look for the title `<repo>#<num> review`. If it exists, `read` it, carry its finding IDs forward, and publish to its `url` so the link and Collin's triage state survive.
+1. Call `guide` with `intent: "other"`, then read its `pages`, `design`, and `diagrams` topics, and follow what they say. The artifact rules in CLAUDE.md override its layout advice: full-width page, one column unless content belongs side by side, and never a grid or flex container on running text.
+2. Call `describe_capabilities` with `types: true` for `db`, `user`, and `comments` before writing any `claude.use(...)` code.
+3. Check for an earlier review of this PR. In this conversation, reuse the same file path and slug. Otherwise call `list_artifacts` with `query: "<repo>#<num> review"`. If it exists, `read_artifact` it, carry its finding IDs forward, and republish to its slug so the link and Collin's triage state survive.
 
 ## Page structure
 
@@ -110,7 +110,7 @@ Review status and triage state:
 
 - Review status (`not started`, `in progress`, `commented`, `approved`, `changes requested`) replaces the Notion `Status` field. Collin owns it and the triage state. Never set either yourself, and start every new page at `not started` with every finding `open`.
 - Store both per viewer with `db` under `data/users/<id>/` (one doc for this review, with the status and a map of finding ID to triage state and note), where `<id>` comes from `user.id()`. When `db` resolves `null`, fall back to `localStorage` in try/catch. When both fail, the controls still work for the page load.
-- Declare `capabilities: {db: {}, user: {}, comments: {composer_only: true}}`.
+- Declare `{db: {}, user: {}, comments: {composer_only: true}}` with `declare_capabilities` (see Publish).
 
 ## Code and diagrams
 
@@ -122,9 +122,10 @@ Review status and triage state:
 ## Publish
 
 1. Write the page to `<scratchpad>/pr-review-<repo>-<num>.html`.
-2. Publish it with `icon: "review"`, the declared capabilities, and a `description` of the PR's title and author.
-3. Open it in the background with `open -g "<artifact url>"`.
-4. In chat, reply with the link, your recommendation, and the finding counts by severity. Don't repeat the findings.
+2. Publish it with `publish_files`, serving the file as `index.html`, with the title `<repo>#<num> review` and `icon: "review"`. On a re-review, pass the existing slug and its live version as `base_version`, plus `shared_live` when its `read` value isn't `owner`.
+3. Call `read_declaration`, then `declare_capabilities` with the declaration from Interactivity and the version it returns as `base_version`.
+4. Don't open the page yourself. The client opens a new artifact in the browser on its own, and an extra `open` gives Collin a second tab.
+5. In chat, reply with the link, your recommendation, and the finding counts by severity. Don't repeat the findings.
 
 # User Context
 
