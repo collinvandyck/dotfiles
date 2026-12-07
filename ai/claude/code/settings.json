@@ -120,7 +120,8 @@
     "superpowers@superpowers-marketplace": true,
     "typescript-lsp@claude-plugins-official": false,
     "typescript-native@dotfiles": true,
-    "temporal@temporal-marketplace": true
+    "temporal@temporal-marketplace": true,
+    "omesctl@omesctl": true
   },
   "extraKnownMarketplaces": {
     "temporal-marketplace": {
@@ -133,6 +134,12 @@
       "source": {
         "source": "directory",
         "path": "/Users/collin/.dotfiles/ai/claude/code/plugins"
+      }
+    },
+    "omesctl": {
+      "source": {
+        "path": "/Users/collin/.omesctl/plugin",
+        "source": "directory"
       }
     }
   },
