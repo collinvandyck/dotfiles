@@ -60,6 +60,7 @@ alias pcp='pwd | pbcopy'
 alias mdp=~/code/gh-markdown-preview/preview.py
 alias code='cd ~/code'
 alias glow='glow -w $COLUMNS'
+alias glowp='glow -p'
 
 clt() { (cd ~/code/temporal && cl "$@"); }
 cltr() { (cd ~/code/temporal && cl --resume); }
