@@ -138,7 +138,7 @@
     },
     "omesctl": {
       "source": {
-        "path": "/Users/collin/.omesctl/plugin",
+        "path": "~/.omesctl/plugin",
         "source": "directory"
       }
     }
