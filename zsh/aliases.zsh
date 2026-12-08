@@ -63,8 +63,11 @@ alias glow='glow -w $COLUMNS'
 alias glowp='glow -p'
 
 clt() { (cd ~/code/temporal && cl "$@"); }
-cltr() { (cd ~/code/temporal && cl --resume); }
 dy() { echo -n "$(pwd)" | pbcopy; }
+
+alias cltr='clt --resume'
+alias clts='clt --model sonnet'
+alias clth='clt --model haiku'
 
 ANTHROPIC_MODEL_VARIANT='5-5[1m]'
 
