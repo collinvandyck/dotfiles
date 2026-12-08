@@ -28,6 +28,13 @@ function zshaddhistory() {
 	return 0
 }
 
+clear-screen-and-scrollback() {
+	printf '\e[3J' >/dev/tty
+	zle .clear-screen
+}
+
+zle -N clear-screen clear-screen-and-scrollback
+
 if [[ -d ~/.docker/completions/ ]]; then
 	fpath=(~/.docker/completions $fpath)
 fi
