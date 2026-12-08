@@ -84,8 +84,6 @@ What never goes there is your own process: which commands you ran, that the buil
 - `### Not Done` — if there was work that was intentionally left out, mention it.
 - `### Alternatives` / `## Alternatives considered` — tradeoffs you ruled out
 
-For multi-commit PRs structured for commit-order review, say so explicitly.
-
 # Branch
 
 If the branch does not already exist for the work being done (e.g. the user has asked you to spike out a draft pr without having done work on a branch first) you should create a new branch in the format of `collin/[kebab-named-short-desc]`.
