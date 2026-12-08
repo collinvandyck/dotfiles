@@ -9,6 +9,9 @@ fi
 
 export PATH="$HOME/.cargo/bin:$PATH"
 
+# `rustup default stable` alone never updates an installed stable, and the
+# unpinned cargo installs below need a recent rustc.
+rustup update stable
 rustup default stable
 rustup component add rust-src rust-analyzer
 rustup target add wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-apple-darwin
