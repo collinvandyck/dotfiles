@@ -1,4 +1,4 @@
-Include /Users/collin/.colima/ssh_config
+Include ~/.colima/ssh_config
 
 # Added by OrbStack: 'orb' SSH host for Linux machines
 # This only works if it's at the top of ssh_config (before any Host blocks).
@@ -13,11 +13,15 @@ Host *
     ControlMaster auto
     ControlPath ~/.ssh/control/%r@%h:%p
     ControlPersist yes
+    AddKeysToAgent yes
+    UseKeychain yes
 
 Host vps nas ryzen cortex exe.dev *.exe.xyz
-    AddKeysToAgent yes
     ForwardAgent yes
-    UseKeychain yes
 
 Host ryzen
     User colli
+
+Host coder.* *.coder
+    ForwardAgent yes
+    UseKeychain yes
