@@ -61,6 +61,7 @@ alias mdp=~/code/gh-markdown-preview/preview.py
 alias code='cd ~/code'
 alias glow='glow -w $COLUMNS'
 alias glowp='glow -p'
+alias cell='echo $cell'
 
 clt() { (cd ~/code/temporal && cl "$@"); }
 dy() { echo -n "$(pwd)" | pbcopy; }
