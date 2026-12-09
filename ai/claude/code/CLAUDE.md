@@ -16,6 +16,7 @@
 ## General Coding Guidelines
 
 - Be very judicious with adding code comments. Not every struct or func or method needs to have a comment. Only apply comments if it truly helps understand nuanced logic.
+- A comment on a function, method, or type describes what it does: what it returns, what it changes, and when it fails. It can say where its arguments come from, but not who calls it, from where, or in what order. The code doesn't know its callers, and the comment goes stale when they change. Write "InitWedgeShardController builds the controller with the given registries and returns an error if one was already built", not "A server calls it from fx before anything asks for a store." If an invariant depends on the callers, state the invariant ("must run before NewShardStore") rather than narrating the call sites.
 - For tests, you *should* add a brief one line comment on each test func (Go) that explains what it is testing.
 
 ## Markdown
@@ -79,6 +80,7 @@ These override the artifact guidance on artifact type, page width, and layout.
 - Tables, diagrams, and code blocks use the full width.
 - Collapse to one column at phone width.
 - Never make an element that holds running text a grid or flex container. Every inline child (`<code>`, `<a>`, `<em>`) and every run of text between them becomes its own grid or flex item, so the sentence breaks apart and `<code>` spans can land in a narrow track and wrap one or two characters per line. To put a counter, icon, or label beside text, wrap the text in its own element and make that wrapper the grid item, or position the counter absolutely.
+- Never call `scrollIntoView` from scroll-driven code (an IntersectionObserver, a scroll handler, a highlight that tracks the section in view). On an element inside a sticky or fixed bar it scrolls the page back to the bar's static position, so the page jerks to the top while I scroll. To keep a sticky nav's active link visible, set `scrollLeft` on the nav's own scroll container, and only when the active link changes. Use `scrollIntoView` only in a click or keypress handler.
 
 ## Word Choice and Phrasing
 
