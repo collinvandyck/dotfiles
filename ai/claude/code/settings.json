@@ -67,7 +67,7 @@
       "~/go/pkg/mod"
     ]
   },
-  "model": "claude-opus-5-5[1m]",
+  "model": "opus",
   "hooks": {
     "PreToolUse": [
       {
@@ -121,7 +121,9 @@
     "typescript-lsp@claude-plugins-official": false,
     "typescript-native@dotfiles": true,
     "temporal@temporal-marketplace": true,
-    "omesctl@omesctl": true
+    "omesctl@omesctl": true,
+    "oncall@oncall": true,
+    "test-cells@cells-plugin": true
   },
   "extraKnownMarketplaces": {
     "temporal-marketplace": {
@@ -138,8 +140,20 @@
     },
     "omesctl": {
       "source": {
-        "path": "~/.omesctl/plugin",
-        "source": "directory"
+        "source": "directory",
+        "path": "~/.omesctl/plugin"
+      }
+    },
+    "oncall": {
+      "source": {
+        "source": "directory",
+        "path": "~/.oncall/plugin"
+      }
+    },
+    "cells-plugin": {
+      "source": {
+        "source": "directory",
+        "path": "~/code/temporal/cells-plugin"
       }
     }
   },
