@@ -91,3 +91,15 @@ rex.action{
 }
 
 rex.bind("cmd+shift+j", "claude_shell_below")
+
+rex.bind("alt+j", "client.tab.next")
+rex.bind("alt+k", "client.tab.previous")
+rex.bind("alt+shift+j", "client.tab.move.forward")
+rex.bind("alt+shift+k", "client.tab.move.backward")
+rex.bind("alt+,", "client.tab.rename")
+
+rex.bind("cmd+;", "pane.focus_next")
+
+rex.bind("cmd+k", "session.switch")
+rex.bind("ctrl+alt+j", "session.next")
+rex.bind("ctrl+alt+k", "session.previous")
