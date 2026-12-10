@@ -140,8 +140,8 @@
     },
     "omesctl": {
       "source": {
-        "source": "directory",
-        "path": "~/.omesctl/plugin"
+        "path": "~/.omesctl/plugin",
+        "source": "directory"
       }
     },
     "oncall": {
