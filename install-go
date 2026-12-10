@@ -33,6 +33,10 @@ echo "Installing charm mods"
 echo "Installing glow"
 go install github.com/charmbracelet/glow/v2@latest
 
+# bin/_git-common uses it for its pickers and prompts
+echo "Installing gum"
+go install charm.land/gum/v2@latest
+
 echo "Installing codesearch"
 go install "github.com/boyter/cs@$(~/.dotfiles/bin/dotfiles-version codesearch)"
 
