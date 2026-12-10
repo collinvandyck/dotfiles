@@ -1,5 +1,6 @@
 #!/bin/sh
-# Deny ct/ocld commands that skip a safety check unless they target only my test cells, and deny prod outright.
+# Deny ct/ocld commands that skip a safety check unless they target only my test cells, and deny prod except for one
+# read-only lookup run through oncall q.
 #
 # CLAUDE.md already says this, but it only works when the agent remembers it. Flags such as --skip-approval and
 # --skip-confirmation remove the last human check before a rollout, so a slip reaches real cells. This hook checks every
@@ -37,6 +38,33 @@ fi
 
 # Everything below is about ct and ocld invocations.
 printf '%s' "$cmd" | grep -qE '(^|[;&|(`[:space:]])(ct|ocld)[[:space:]]' || exit 0
+
+# oncall q runs only read-only ocld lookups and refuses anything else, and records each in an oncall investigation.
+# Allow one such lookup when it's the whole command: a single line, nothing chained, piped, backgrounded, redirected
+# with &, or substituted, exactly one prod ocld command, and one of the read-only commands below. Keep this list
+# within the one in oncall's q.go.
+ONCALL_Q='^[[:space:]]*oncall[[:space:]]+q[[:space:]]+[0-9]+[[:space:]]+(--why(=|[[:space:]]+)("[^"]*"|'"'"'[^'"'"']*'"'"')[[:space:]]+)?--[[:space:]]+ct[[:space:]]+ocld[[:space:]]+prod[[:space:]]+'
+ONCALL_READS='((dc|dynamic-config)[[:space:]]+(cell|c)[[:space:]]+(get|g|get-all|ga|get-merged|gm|get-published|gp|get-with-attribution|gwa)'\
+'|(dc|dynamic-config)[[:space:]]+(global|g)[[:space:]]+(get|g|history|show-drift|sd|show-redundant|sr)'\
+'|(dc|dynamic-config)[[:space:]]+(namespace|n)[[:space:]]+(get|g|get-all|ga|get-merged|gm)'\
+'|(dc|dynamic-config)[[:space:]]+(account|a)[[:space:]]+(get|g|get-all|ga)'\
+'|(dc|dynamic-config)[[:space:]]+(search|s)'\
+'|(cell|c)[[:space:]]+db[[:space:]]+(get|g|get-history|gh|list|l)'\
+'|(cell|c)[[:space:]]+(visibility|vis)[[:space:]]+(describe|d|describe-deployment|dd)'\
+'|(cell|c)[[:space:]]+list-namespaces'\
+'|rollout[[:space:]]+(status|plan)'\
+'|(namespace|n)[[:space:]]+(get-rate-limits|grl))([[:space:]]|$)'
+case "$cmd" in
+*'
+'*) ;;
+*)
+	if printf '%s' "$cmd" | grep -qE "$ONCALL_Q$ONCALL_READS" &&
+		! printf '%s' "$cmd" | grep -qE '[;&|`]|\$\(|--auto-confirm' &&
+		[ "$(printf '%s' "$cmd" | grep -oE 'ocld[[:space:]]+prod' | wc -l)" -eq 1 ]; then
+		exit 0
+	fi
+	;;
+esac
 
 if printf '%s' "$cmd" | grep -qE '(^|[[:space:]])ocld[[:space:]]+prod([[:space:]]|$)'; then
 	deny "ct-safety-guard: never run ct/ocld commands against the prod environment."

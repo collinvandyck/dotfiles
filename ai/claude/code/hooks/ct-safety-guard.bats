@@ -52,3 +52,80 @@ guard() {
 	run guard "ct ocld prod cell db get -c s-collin-261118-aws"
 	[[ "$output" == *'"deny"'* ]]
 }
+
+@test "allows a read-only prod lookup run through oncall q" {
+	run guard 'oncall q 3 --why "dc overrides on s-a6016" -- ct ocld prod dc cell gwa -c s-a6016'
+	[ "$status" -eq 0 ]
+	[ -z "$output" ]
+}
+
+@test "allows an oncall q lookup with a single-quoted why" {
+	run guard "oncall q 12 --why 'global dc history' -- ct ocld prod dynamic-config global history"
+	[ "$status" -eq 0 ]
+	[ -z "$output" ]
+}
+
+@test "allows an oncall q lookup with --why=" {
+	run guard 'oncall q 12 --why="who set it" -- ct ocld prod cell db get-history -c s-a6016'
+	[ "$status" -eq 0 ]
+	[ -z "$output" ]
+}
+
+@test "allows an oncall q lookup with its output redirected to a file" {
+	run guard 'oncall q 3 --why "dc" -- ct ocld prod dc cell get -c s-a6016 > /tmp/dc.txt'
+	[ "$status" -eq 0 ]
+	[ -z "$output" ]
+}
+
+@test "denies a prod dc patch run through oncall q" {
+	run guard 'oncall q 3 --why "x" -- ct ocld prod dc cell patch -c s-a6016'
+	[[ "$output" == *'"deny"'* ]]
+}
+
+@test "denies a prod rollout start run through oncall q" {
+	run guard 'oncall q 3 --why "x" -- ct ocld prod rollout start'
+	[[ "$output" == *'"deny"'* ]]
+}
+
+@test "denies a command that only starts like a read-only one" {
+	run guard 'oncall q 3 --why "x" -- ct ocld prod dc cell getaway -c s-a6016'
+	[[ "$output" == *'"deny"'* ]]
+}
+
+@test "denies an oncall q lookup chained with another command" {
+	for sep in ';' '&&' '||' '|' '&'; do
+		run guard "oncall q 3 --why \"x\" -- ct ocld prod dc cell get -c s-a6016 $sep ct ocld test dc cell patch -c s-x --skip-approval"
+		[[ "$output" == *'"deny"'* ]] || return 1
+	done
+}
+
+@test "denies an oncall q lookup with a \$( ) substitution" {
+	run guard 'oncall q 3 --why "x" -- ct ocld prod dc cell get -c $(echo s-a6016)'
+	[[ "$output" == *'"deny"'* ]]
+}
+
+@test "denies an oncall q lookup with a backtick substitution" {
+	run guard 'oncall q 3 --why "x" -- ct ocld prod dc cell get -c `echo s-a6016`'
+	[[ "$output" == *'"deny"'* ]]
+}
+
+@test "denies an oncall q lookup followed by a second line" {
+	run guard 'oncall q 3 --why "x" -- ct ocld prod dc cell get -c s-a6016
+ct ocld test dc cell patch -c s-x --skip-approval'
+	[[ "$output" == *'"deny"'* ]]
+}
+
+@test "denies an oncall q lookup with a second prod command in its why" {
+	run guard 'oncall q 3 --why "ct ocld prod dc cell patch" -- ct ocld prod dc cell get -c s-a6016'
+	[[ "$output" == *'"deny"'* ]]
+}
+
+@test "denies an oncall q lookup with --auto-confirm" {
+	run guard 'oncall q 3 --why "x" -- ct ocld prod dc cell get -c s-a6016 --auto-confirm'
+	[[ "$output" == *'"deny"'* ]]
+}
+
+@test "denies a prod lookup that oncall q doesn't run" {
+	run guard 'echo oncall q 3 -- ct ocld prod dc cell get -c s-a6016'
+	[[ "$output" == *'"deny"'* ]]
+}
