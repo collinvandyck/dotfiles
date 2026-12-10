@@ -146,8 +146,8 @@
     },
     "oncall": {
       "source": {
-        "source": "directory",
-        "path": "~/.oncall/plugin"
+        "path": "~/.oncall/plugin",
+        "source": "directory"
       }
     },
     "cells-plugin": {
