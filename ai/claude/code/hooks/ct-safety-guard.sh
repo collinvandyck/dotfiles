@@ -43,17 +43,8 @@ printf '%s' "$cmd" | grep -qE '(^|[;&|(`[:space:]])(ct|ocld)[[:space:]]' || exit
 # Allow one such lookup when it's the whole command: a single line, nothing chained, piped, backgrounded, redirected
 # with &, or substituted, exactly one prod ocld command, and one of the read-only commands below. Keep this list
 # within the one in oncall's q.go.
-ONCALL_Q='^[[:space:]]*oncall[[:space:]]+q[[:space:]]+[0-9]+[[:space:]]+(--why(=|[[:space:]]+)("[^"]*"|'"'"'[^'"'"']*'"'"')[[:space:]]+)?--[[:space:]]+ct[[:space:]]+ocld[[:space:]]+prod[[:space:]]+'
-ONCALL_READS='((dc|dynamic-config)[[:space:]]+(cell|c)[[:space:]]+(get|g|get-all|ga|get-merged|gm|get-published|gp|get-with-attribution|gwa)'\
-'|(dc|dynamic-config)[[:space:]]+(global|g)[[:space:]]+(get|g|history|show-drift|sd|show-redundant|sr)'\
-'|(dc|dynamic-config)[[:space:]]+(namespace|n)[[:space:]]+(get|g|get-all|ga|get-merged|gm)'\
-'|(dc|dynamic-config)[[:space:]]+(account|a)[[:space:]]+(get|g|get-all|ga)'\
-'|(dc|dynamic-config)[[:space:]]+(search|s)'\
-'|(cell|c)[[:space:]]+db[[:space:]]+(get|g|get-history|gh|list|l)'\
-'|(cell|c)[[:space:]]+(visibility|vis)[[:space:]]+(describe|d|describe-deployment|dd)'\
-'|(cell|c)[[:space:]]+list-namespaces'\
-'|rollout[[:space:]]+(status|plan)'\
-'|(namespace|n)[[:space:]]+(get-rate-limits|grl))([[:space:]]|$)'
+ONCALL_Q='^[[:space:]]*oncall[[:space:]]+q[[:space:]]+[0-9]+[[:space:]]+((--why(=|[[:space:]]+)("[^"]*"|'"'"'[^'"'"']*'"'"')|--(head|tail)(=|[[:space:]]+)[0-9]+)[[:space:]]+)*--[[:space:]]+ct[[:space:]]+ocld[[:space:]]+prod[[:space:]]+'
+ONCALL_READS='((dc|dynamic-config)[[:space:]]+(cell|c)[[:space:]]+(get|g|get-all|ga|get-merged|gm|get-published|gp|get-with-attribution|gwa)''|(dc|dynamic-config)[[:space:]]+(global|g)[[:space:]]+(get|g|history|show-drift|sd|show-redundant|sr)''|(dc|dynamic-config)[[:space:]]+(namespace|n)[[:space:]]+(get|g|get-all|ga|get-merged|gm)''|(dc|dynamic-config)[[:space:]]+(account|a)[[:space:]]+(get|g|get-all|ga)''|(dc|dynamic-config)[[:space:]]+(search|s)''|(cell|c)[[:space:]]+db[[:space:]]+(get|g|get-history|gh|list|l)''|(cell|c)[[:space:]]+(visibility|vis)[[:space:]]+(describe|d|describe-deployment|dd)''|(cell|c)[[:space:]]+list-namespaces''|rollout[[:space:]]+(status|plan)''|(namespace|n)[[:space:]]+(get-rate-limits|grl))([[:space:]]|$)'
 case "$cmd" in
 *'
 '*) ;;
