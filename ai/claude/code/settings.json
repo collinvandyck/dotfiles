@@ -79,16 +79,6 @@
             "timeout": 10
           }
         ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh \"$HOME/.dotfiles/ai/claude/code/hooks/ct-safety-guard.sh\"",
-            "timeout": 10
-          }
-        ]
       }
     ],
     "SessionStart": [
@@ -123,7 +113,8 @@
     "temporal@temporal-marketplace": true,
     "omesctl@omesctl": true,
     "oncall@oncall": true,
-    "test-cells@cells-plugin": true
+    "test-cells@cells-plugin": true,
+    "ct-guard@ct-guard": true
   },
   "extraKnownMarketplaces": {
     "temporal-marketplace": {
@@ -154,6 +145,12 @@
       "source": {
         "source": "directory",
         "path": "~/code/temporal/cells-plugin"
+      }
+    },
+    "ct-guard": {
+      "source": {
+        "path": "~/.ct-guard/plugin",
+        "source": "directory"
       }
     }
   },
