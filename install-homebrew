@@ -124,7 +124,6 @@ brew install --quiet --yes --formula \
 	fd \
 	fileicon \
 	fx \
-	gemini-cli \
 	gh \
 	git-extras \
 	git-filter-repo \
@@ -236,6 +235,7 @@ casks=(
 	1password-cli
 	agentsview
 	alacritty
+	antigravity-cli
 	anki
 	caffeine
 	chatbox
