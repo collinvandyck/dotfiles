@@ -168,7 +168,6 @@ brew install --quiet --yes --formula \
 	mtr \
 	mutagen-io/mutagen/mutagen \
 	mysql-client \
-	neofetch \
 	neovim \
 	nmap \
 	noahgorstein/tap/jqp \
@@ -204,7 +203,7 @@ brew install --quiet --yes --formula \
 	steveyegge/beads/bd \
 	stress-ng \
 	temporal \
-	gromgit/brewtils/taproom \
+	homebrew/core/taproom \
 	tig \
 	tilt \
 	timg \
