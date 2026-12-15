@@ -124,6 +124,7 @@ alias rev='git rev-parse HEAD'
 
 alias gg='git grep -P'
 alias ggp='gg -p'
+alias ggpw='gg -p -W'
 ggpc() { ggp -C 5 "$@"; }
 
 alias put='git put'
