@@ -15,11 +15,13 @@ ctt() {
 	case "${args[1]}" in
 	kc | kubectl)
 		args[1]=kubectl
+		_ct_reject_cluster || return 1
 		_ct_inject_context "${args[1]}"
 		_ct_inject_duration
 		_ct_inject_namespace
 		;;
 	k9s)
+		_ct_reject_cluster || return 1
 		_ct_inject_k9s_ui
 		_ct_inject_context "${args[1]}"
 		_ct_inject_duration
@@ -54,6 +56,21 @@ _ct_extract_dry_run() {
 		esac
 	done
 	args=("${kept[@]}")
+}
+
+# fails on --cluster: ct passes it through to kubectl/k9s as a kubeconfig cluster
+# name, so the cell still comes from --context (or $CELL) and the cluster lookup fails
+_ct_reject_cluster() {
+	local arg
+	for arg in "${args[@]}"; do
+		case "$arg" in
+		--cluster | --cluster=*)
+			echo "ctt: ${args[1]} takes the cell as --context, not --cluster" >&2
+			return 1
+			;;
+		*) ;;
+		esac
+	done
 }
 
 _ct_inject_context() {
