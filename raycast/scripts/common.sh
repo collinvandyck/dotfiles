@@ -69,13 +69,15 @@ use_profile() {
 }
 
 # Trims surrounding whitespace and prefixes a cell name with "s-" if it isn't
-# already there, so " aw021 " and "s-aw021" both come out as "s-aw021".
+# already there, so " aw021 " and "s-aw021" both come out as "s-aw021". An
+# all-digit name also gets an "a", so "6003" comes out as "s-a6003".
 normalize_cell() {
 	local cell
 	cell="$(trim "$1")"
 	case "$cell" in
 	"" | s-*) printf '%s' "$cell" ;;
-	*) printf 's-%s' "$cell" ;;
+	*[!0-9]*) printf 's-%s' "$cell" ;;
+	*) printf 's-a%s' "$cell" ;;
 	esac
 }
 

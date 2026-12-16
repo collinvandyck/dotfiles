@@ -2,12 +2,16 @@
 // @raycast/api and fs so they can be unit-tested without the Raycast runtime.
 
 // Trims surrounding whitespace and prefixes a cell name with "s-" if it isn't
-// already there, so " aw021 " and "s-aw021" both come out as "s-aw021". Mirrors
+// already there, so " aw021 " and "s-aw021" both come out as "s-aw021". An
+// all-digit name also gets an "a", so "6003" comes out as "s-a6003". Mirrors
 // normalize_cell in raycast/scripts/common.sh.
 export function normalizeCell(raw: string): string {
   const cell = raw.trim();
   if (cell === "" || cell.startsWith("s-")) {
     return cell;
+  }
+  if (/^\d+$/.test(cell)) {
+    return `s-a${cell}`;
   }
   return `s-${cell}`;
 }

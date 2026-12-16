@@ -7,6 +7,14 @@ describe("normalizeCell", () => {
     expect(normalizeCell("aw021")).toBe("s-aw021");
   });
 
+  it("prefixes an all-digit cell with s-a", () => {
+    expect(normalizeCell("6003")).toBe("s-a6003");
+  });
+
+  it("does not add an a to a cell with letters", () => {
+    expect(normalizeCell("g123")).toBe("s-g123");
+  });
+
   it("leaves an already-prefixed cell alone", () => {
     expect(normalizeCell("s-aw021")).toBe("s-aw021");
   });
