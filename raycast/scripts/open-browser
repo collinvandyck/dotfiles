@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# @raycast.schemaVersion 1
+# @raycast.title Open Browser
+# @raycast.mode silent
+
+set -euo pipefail
+
+ISLAND="/Applications/Island.app"
+CHROME="/Applications/Google Chrome.app"
+
+if [[ -d "$ISLAND" ]]; then
+	open -a "$ISLAND" "$@"
+else
+	open -a "$CHROME" "$@"
+fi
