@@ -23,7 +23,7 @@ return {
 				callback = function()
 					-- Organize imports for Go files
 					if vim.bo.filetype == "go" then
-						local clients = vim.lsp.get_active_clients({ bufnr = 0 })
+						local clients = vim.lsp.get_clients({ bufnr = 0 })
 						local client = clients[1]
 						if client then
 							local params = vim.lsp.util.make_range_params(0, client.offset_encoding)
@@ -40,9 +40,9 @@ return {
 						end
 					end
 					-- Format the file
-					local clients = vim.lsp.get_active_clients({ bufnr = 0 })
+					local clients = vim.lsp.get_clients({ bufnr = 0 })
 					for _, client in ipairs(clients) do
-						if client.supports_method("textDocument/formatting") then
+						if client:supports_method("textDocument/formatting") then
 							vim.lsp.buf.format({ nil })
 							return
 						end
@@ -67,7 +67,7 @@ return {
 			vim.keymap.set('n', 'K', vim.lsp.buf.hover, bufopts)
 			-- Custom keymap to open hover in split
 			vim.keymap.set('n', '<leader>K', function()
-				local params = vim.lsp.util.make_position_params()
+				local params = vim.lsp.util.make_position_params(0, "utf-16")
 				vim.lsp.buf_request(0, 'textDocument/hover', params, function(err, result, ctx, config)
 					if result and result.contents then
 						local lines = vim.lsp.util.convert_input_to_markdown_lines(result.contents)
