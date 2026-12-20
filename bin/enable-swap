@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+#
+# Creates and enables a swapfile that persists across reboots, and lowers
+# vm.swappiness so the kernel only swaps under memory pressure.
+#
+# usage: enable-swap [size]    (default 4G, any size fallocate accepts)
+#
+# Exits without changes if /swapfile is already active. To undo: swapoff
+# /swapfile, remove its line from /etc/fstab, rm /swapfile and
+# /etc/sysctl.d/99-swappiness.conf.
+
+set -euo pipefail
+
+size="${1:-4G}"
+swapfile=/swapfile
+swappiness=10
+
+if [[ "$(uname -s)" != "Linux" ]]; then
+	echo "enable-swap only supports Linux" >&2
+	exit 1
+fi
+
+if swapon --show=NAME --noheadings | grep -qx "$swapfile"; then
+	echo "$swapfile is already active:"
+	swapon --show
+	exit 0
+fi
+
+if [[ -e "$swapfile" ]]; then
+	echo "$swapfile exists but is not active. Inspect it before re-running." >&2
+	exit 1
+fi
+
+sudo fallocate -l "$size" "$swapfile"
+sudo chmod 600 "$swapfile"
+sudo mkswap "$swapfile"
+sudo swapon "$swapfile"
+
+if ! grep -qE "^${swapfile}\s" /etc/fstab; then
+	echo "$swapfile none swap sw 0 0" | sudo tee -a /etc/fstab >/dev/null
+fi
+
+echo "vm.swappiness=${swappiness}" | sudo tee /etc/sysctl.d/99-swappiness.conf >/dev/null
+sudo sysctl -q -w "vm.swappiness=${swappiness}"
+
+swapon --show
+free -h
