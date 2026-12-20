@@ -163,6 +163,22 @@ convert-x86_64() {
 	fi
 )
 
+# k9s. not in apt, so use the upstream release.
+(
+	echo "checking k9s"
+	k9s_version="$(~/.dotfiles/bin/dotfiles-version k9s)"
+	if ! [[ "$(k9s version --short 2>/dev/null || true)" == *" v${k9s_version}"* ]]; then
+		cd "$(mktemp -d)"
+		case "$(uname -m)" in
+		aarch64) arch=arm64 ;;
+		x86_64) arch=amd64 ;;
+		*) arch="$(uname -m)" ;;
+		esac
+		curl -fsSL "https://github.com/derailed/k9s/releases/download/v${k9s_version}/k9s_Linux_${arch}.tar.gz" | tar -xz k9s
+		sudo install -m 0755 k9s /usr/local/bin/k9s
+	fi
+)
+
 # starship prompt
 (
 	echo "checking starship"
