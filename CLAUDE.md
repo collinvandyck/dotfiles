@@ -107,9 +107,9 @@ ai/claude/code/
 
 ### Adding New Claude Components
 
-**Skills** (`ai/claude/code/skills/<name>/skill.md`):
+**Skills** (`ai/claude/code/skills/<name>/SKILL.md`):
 - Skills provide context and instructions for specific capabilities
-- The skill.md file contains usage patterns, code examples, and important notes
+- The SKILL.md file contains usage patterns, code examples, and important notes
 - Helper scripts that skills reference should go in `scripts/`
 
 **Scripts** (`ai/claude/code/scripts/`):
@@ -126,7 +126,7 @@ ai/claude/code/
 
 ### Pattern: When Creating New Skills
 
-1. Create `ai/claude/code/skills/<name>/skill.md` with instructions
+1. Create `ai/claude/code/skills/<name>/SKILL.md` with instructions
 2. If the skill needs helper scripts, add them to `ai/claude/code/scripts/`
 3. Reference scripts as `~/.claude/scripts/<script>` in the skill docs
 4. If the skill needs auto-allowed tools, add them to `settings.json`
