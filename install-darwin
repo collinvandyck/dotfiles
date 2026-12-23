@@ -16,7 +16,7 @@ if ! [[ "$(uname -m)" != "arm64" ]]; then
 fi
 
 # pre-req for things to follow
-~/.dotfiles/install-homebrew
+~/.dotfiles/install-homebrew "$@"
 
 # install aws cli v2
 if ! aws --version &>/dev/null; then

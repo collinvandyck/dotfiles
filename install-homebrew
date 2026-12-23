@@ -6,6 +6,19 @@ export HOMEBREW_NO_ENV_HINTS=1
 # enable homebrew in path in case we just installed it.
 export PATH=/opt/homebrew/bin:$PATH
 
+# --update refreshes brew's metadata and upgrades installed packages. The
+# default fast path only installs what's missing.
+update=0
+for arg in "$@"; do
+	case "$arg" in
+	--update | -u) update=1 ;;
+	*)
+		echo "unknown argument: $arg" >&2
+		exit 1
+		;;
+	esac
+done
+
 # retries a command a few times to smooth over transient network blips
 # (e.g. a cask postinstall script hitting a flaky DNS lookup)
 retry() {
@@ -59,7 +72,9 @@ rm -rf "$local_tap_dir/Casks"
 ln -sfn ~/.dotfiles/homebrew/casks "$local_tap_dir/Casks"
 
 # update homebrew packages
-brew update --quiet
+if ((update)); then
+	brew update --quiet
+fi
 
 # ensure that xcode is installed. We'll do this using the `mas` cli.
 if ! command -v mas &>/dev/null; then
@@ -87,7 +102,9 @@ for pkg in openssh microsoft-remote-desktop dog logi-options-plus logi-options+ 
 	fi
 done
 
-brew upgrade --quiet --yes
+if ((update)); then
+	brew upgrade --quiet --yes
+fi
 brew install --quiet --yes --formula \
 	act \
 	aichat \
