@@ -263,8 +263,13 @@ casks=(
 	docker/tap/sbx
 	"$local_tap/raycast"
 )
+installed_casks="$(brew list -1 --cask)"
+
 for cask in "${casks[@]}"; do
-	retry brew install --quiet --yes --cask --force "$cask"
+	# brew list reports bare names; strip any tap prefix (docker/tap/sbx -> sbx)
+	if ! grep -qx "${cask##*/}" <<<"$installed_casks"; then
+		retry brew install --quiet --yes --cask --force "$cask"
+	fi
 done
 
 # Raycast can update itself without updating Homebrew's installation receipt.
@@ -278,9 +283,9 @@ if [[ "$raycast_version" != 1.* ]]; then
 	retry brew reinstall --quiet --yes --cask --force "$local_tap/raycast"
 fi
 
-[[ -z "${SKIP_FIREFOX_INSTALL:-}" ]] && retry brew install --quiet --cask --force \
-	firefox \
-	;
+if [[ -z "${SKIP_FIREFOX_INSTALL:-}" ]] && ! grep -qx firefox <<<"$installed_casks"; then
+	retry brew install --quiet --cask --force firefox
+fi
 
 # only install jetbrains toolbox once.
 if ! brew list | grep jetbrains-toolbox &>/dev/null; then
