@@ -55,16 +55,24 @@ taps=(
 	xaf/omni
 )
 
+tapped="$(brew tap)"
+trusted="$(brew trust --json v1 2>/dev/null || true)"
+
 for tap in "${taps[@]}"; do
-	brew tap "$tap"
-	brew trust --quiet "$tap"
+	# canonical tap names drop the homebrew- prefix: launchdarkly/homebrew-tap is launchdarkly/tap
+	repo="${tap#*/}"
+	canonical="${tap%%/*}/${repo#homebrew-}"
+	grep -qx "$canonical" <<<"$tapped" || brew tap "$tap"
+	# grep the trust JSON instead of jq, which a fresh machine doesn't have
+	# yet; a missed match just re-trusts, which is idempotent
+	grep -qF "\"$canonical\"" <<<"$trusted" || brew trust --quiet "$tap"
 done
 
 # local tap for pinned casks that homebrew-cask doesn't carry (it only ever
 # ships the latest version). The cask definitions live in this repo; we symlink
 # the whole Casks dir in so new ones are picked up without any extra wiring.
 local_tap="$USER/local-casks"
-if ! brew tap | grep -qx "$local_tap"; then
+if ! grep -qx "$local_tap" <<<"$tapped"; then
 	brew tap-new --no-git --quiet "$local_tap"
 fi
 local_tap_dir="$(brew --repository "$local_tap")"
