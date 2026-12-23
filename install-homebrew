@@ -55,8 +55,11 @@ taps=(
 	xaf/omni
 )
 
+echo "Getting brew taps..."
 tapped="$(brew tap)"
+echo "Getting trusted brew casks..."
 trusted="$(brew trust --json v1 2>/dev/null || true)"
+echo "Processing brew casks..."
 
 for tap in "${taps[@]}"; do
 	# canonical tap names drop the homebrew- prefix: launchdarkly/homebrew-tap is launchdarkly/tap
