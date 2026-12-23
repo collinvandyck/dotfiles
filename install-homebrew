@@ -105,147 +105,157 @@ done
 if ((update)); then
 	brew upgrade --quiet --yes
 fi
-brew install --quiet --yes --formula \
-	act \
-	aichat \
-	asciinema \
-	asdf \
-	bash-language-server \
-	bats-core \
-	bat \
-	bat-extras \
-	borkdude/brew/babashka \
-	broot \
-	btop \
-	bzip2 \
-	caddy \
-	chruby \
-	circumflex \
-	clojure \
-	clojure-lsp \
-	cmake \
-	colima \
-	coreutils \
-	daemontools \
-	delta \
-	detect-secrets \
-	devcontainer \
-	diff-so-fancy \
-	direnv \
-	duckdb \
-	dust \
-	exiftool \
-	eugene1g/safehouse/agent-safehouse \
-	eza \
-	fastmod \
-	fd \
-	fileicon \
-	fx \
-	gh \
-	git-extras \
-	git-filter-repo \
-	git-machete \
-	glow \
-	gnuplot \
-	golang \
-	gomplate \
-	gource \
-	graphviz \
-	grpcurl \
-	gum \
-	helix \
-	helm \
-	hexyl \
-	htop \
-	httpie \
-	hwatch \
-	jj \
-	jo \
-	jq \
-	k9s \
-	kompose \
-	lazydocker \
-	lazygit \
-	ldcli \
-	less \
-	libomp \
-	llm \
-	lnav \
-	logcli \
-	lsd \
-	lua \
-	lua-language-server \
-	luajit-openresty \
-	luarocks \
-	lxc \
-	mdfried \
-	minikube \
-	mingw-w64 \
-	mise \
-	mtr \
-	mutagen-io/mutagen/mutagen \
-	mysql-client \
-	neovim \
-	nmap \
-	noahgorstein/tap/jqp \
-	nvr \
-	opam \
-	anomalyco/tap/opencode \
-	opencv \
-	openssl \
-	ov \
-	pam-reattach \
-	pandoc \
-	pi-coding-agent \
-	pipx \
-	plaid/plaid-cli/plaid \
-	presenterm \
-	protobuf \
-	pstree \
-	pyenv \
-	ripgrep \
-	ruby \
-	ruby-install \
-	ruff \
-	sccache \
-	semgrep \
-	sem-cli \
-	shellcheck \
-	snitch \
-	speedtest-cli \
-	spotifyd \
-	spotify_player \
-	spring-io/tap/spring-boot \
-	starship \
-	steveyegge/beads/bd \
-	stress-ng \
-	temporal \
-	homebrew/core/taproom \
-	tig \
-	tilt \
-	timg \
-	tokei \
-	tmux \
-	tree \
-	tree-sitter-cli \
-	typescript-language-server \
-	uv \
-	viddy \
-	visidata \
-	watch \
-	web-ext \
-	wget \
-	whosthere \
-	xan \
-	xh \
-	xz \
-	yazi \
-	zig \
-	zlib \
-	zls \
-	zsh-autosuggestions \
-	zoxide \
-	;
+formulas=(
+	act
+	aichat
+	asciinema
+	asdf
+	bash-language-server
+	bats-core
+	bat
+	bat-extras
+	borkdude/brew/babashka
+	broot
+	btop
+	bzip2
+	caddy
+	chruby
+	circumflex
+	clojure
+	clojure-lsp
+	cmake
+	colima
+	coreutils
+	daemontools
+	git-delta # brew's "delta" alias; brew list reports it as git-delta
+	detect-secrets
+	devcontainer
+	diff-so-fancy
+	direnv
+	duckdb
+	dust
+	exiftool
+	eugene1g/safehouse/agent-safehouse
+	eza
+	fastmod
+	fd
+	fileicon
+	fx
+	gh
+	git-extras
+	git-filter-repo
+	git-machete
+	glow
+	gnuplot
+	go # brew's "golang" alias; brew list reports it as go
+	gomplate
+	gource
+	graphviz
+	grpcurl
+	gum
+	helix
+	helm
+	hexyl
+	htop
+	httpie
+	hwatch
+	jj
+	jo
+	jq
+	k9s
+	kompose
+	lazydocker
+	lazygit
+	ldcli
+	less
+	libomp
+	llm
+	lnav
+	logcli
+	lsd
+	lua
+	lua-language-server
+	luajit-openresty
+	luarocks
+	lxc
+	mdfried
+	minikube
+	mingw-w64
+	mise
+	mtr
+	mutagen-io/mutagen/mutagen
+	mysql-client
+	neovim
+	nmap
+	noahgorstein/tap/jqp
+	neovim-remote # brew's "nvr" alias; brew list reports it as neovim-remote
+	opam
+	anomalyco/tap/opencode
+	opencv
+	openssl@4 # brew's "openssl" alias tracks the newest openssl@N; brew list reports the versioned name
+	ov
+	pam-reattach
+	pandoc
+	pi-coding-agent
+	pipx
+	plaid/plaid-cli/plaid
+	presenterm
+	protobuf
+	pstree
+	pyenv
+	ripgrep
+	ruby
+	ruby-install
+	ruff
+	sccache
+	semgrep
+	sem-cli
+	shellcheck
+	snitch
+	speedtest-cli
+	spotifyd
+	spotify_player
+	spring-io/tap/spring-boot
+	starship
+	steveyegge/beads/bd
+	stress-ng
+	temporal
+	homebrew/core/taproom
+	tig
+	tilt
+	timg
+	tokei
+	tmux
+	tree
+	tree-sitter-cli
+	typescript-language-server
+	uv
+	viddy
+	visidata
+	watch
+	web-ext
+	wget
+	whosthere
+	xan
+	xh
+	xz
+	yazi
+	zig
+	zlib
+	zls
+	zsh-autosuggestions
+	zoxide
+)
+
+installed_formulas="$(brew list -1 --formula)"
+missing=()
+for f in "${formulas[@]}"; do
+	# brew list reports bare names; strip any tap prefix (mutagen-io/mutagen/mutagen -> mutagen)
+	grep -qx "${f##*/}" <<<"$installed_formulas" || missing+=("$f")
+done
+if ((${#missing[@]})); then
+	retry brew install --quiet --yes --formula "${missing[@]}"
+fi
 
 casks=(
 	1password-cli
