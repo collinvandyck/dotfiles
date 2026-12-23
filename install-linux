@@ -217,7 +217,7 @@ convert-x86_64() {
 )
 
 # run generic os-agnostic installs
-~/.dotfiles/install-common
+~/.dotfiles/install-common "$@"
 
 # after install-common, which installs cargo
 ~/.dotfiles/install-oo7

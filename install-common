@@ -16,10 +16,10 @@ fi
 (cd ~/.tmux/plugins/tpm && git pull)
 
 # install any go programs we have defined in our dotfiles
-~/.dotfiles/install-go
+~/.dotfiles/install-go "$@"
 
 # install any rust programs
-~/.dotfiles/install-rust
+~/.dotfiles/install-rust "$@"
 
 # install nodejs and npm things
-~/.dotfiles/install-js
+~/.dotfiles/install-js "$@"

@@ -2,6 +2,17 @@
 
 set -euo pipefail
 
+update=0
+for arg in "$@"; do
+	case "$arg" in
+	--update | -u) update=1 ;;
+	*)
+		echo "unknown argument: $arg" >&2
+		exit 1
+		;;
+	esac
+done
+
 echo "Installing Go programs"
 go version
 
@@ -19,42 +30,60 @@ done
 # Install commonly used go utilities that live elsewhere
 export PATH=/usr/local/go/bin:$PATH
 
-echo "Installing gopls"
-go install golang.org/x/tools/gopls@latest
+gobin="$(go env GOBIN)"
+[[ -z "$gobin" ]] && gobin="$(go env GOPATH)/bin"
 
-echo "Installing golang-migrate"
+# the version a binary installed by `go install` was built from; empty when
+# the binary is missing or carries no module info
+installed_go_version() {
+	[[ -x $gobin/$1 ]] || return 0
+	go version -m "$gobin/$1" 2>/dev/null | awk '$1 == "mod" { print $3; exit }'
+}
+
+# go_get <binary> <pkg@version> [extra go install args...]
+#
+# The fast path skips a tool whose binary is already in GOBIN, and pinned
+# tools already at their pin. Resolving @latest takes a module-proxy round
+# trip per tool, so chasing latest is left to --update, which re-runs every
+# install.
+go_get() {
+	local bin=$1 pkg=$2 version
+	shift 2
+	version="${pkg##*@}"
+	if ((!update)); then
+		if [[ $version == latest ]]; then
+			[[ -x $gobin/$bin ]] && return
+		elif [[ $(installed_go_version "$bin") == "$version" ]]; then
+			return
+		fi
+	fi
+	echo "Installing $bin"
+	go install "$@" "$pkg"
+}
+
+go_get gopls golang.org/x/tools/gopls@latest
+
 # https://github.com/golang-migrate/migrate/blob/master/cmd/migrate/README.md
-go install -tags 'sqlite' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
+go_get migrate github.com/golang-migrate/migrate/v4/cmd/migrate@latest -tags 'sqlite'
 
-echo "Installing charm mods"
 # go install github.com/charmbracelet/mods@latest
 
 # The module moved to /v2, so the bare path still resolves to v1.5.2, whose glamour lacks the tokyo-night style.
-echo "Installing glow"
-go install github.com/charmbracelet/glow/v2@latest
+go_get glow github.com/charmbracelet/glow/v2@latest
 
 # bin/_git-common uses it for its pickers and prompts
-echo "Installing gum"
-go install charm.land/gum/v2@latest
+go_get gum charm.land/gum/v2@latest
 
-echo "Installing codesearch"
-go install "github.com/boyter/cs@$(~/.dotfiles/bin/dotfiles-version codesearch)"
+go_get cs "github.com/boyter/cs@$(~/.dotfiles/bin/dotfiles-version codesearch)"
 
-echo "Installing gpterm"
-go install github.com/collinvandyck/gpterm/cmd/gpterm@latest
+go_get gpterm github.com/collinvandyck/gpterm/cmd/gpterm@latest
 
 # ai/claude/code/settings.json runs it as the Claude Code status line
-echo "Installing claude-statusline"
-go install github.com/collinvandyck/claude-utils/claude-statusline@latest
+go_get claude-statusline github.com/collinvandyck/claude-utils/claude-statusline@latest
 
 # we have to install task manually since it's not in apt
-task_version="$(~/.dotfiles/bin/dotfiles-version task)"
-if [[ $(task --version 2>/dev/null | grep -o "$task_version") != "$task_version" ]]; then
-	echo "Installing task ${task_version}"
-	go install "github.com/go-task/task/v3/cmd/task@v${task_version}"
-fi
+go_get task "github.com/go-task/task/v3/cmd/task@v$(~/.dotfiles/bin/dotfiles-version task)"
 
-echo "Installing air"
-go install github.com/air-verse/air@latest
+go_get air github.com/air-verse/air@latest
 
 go telemetry off

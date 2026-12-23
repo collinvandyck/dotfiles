@@ -85,4 +85,4 @@ if [ "${DOTFILES_INSTALL_LAUNCHD:-0}" == "1" ]; then
 	~/.dotfiles/install-launchd
 fi
 
-~/.dotfiles/install-common
+~/.dotfiles/install-common "$@"
