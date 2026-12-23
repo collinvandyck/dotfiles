@@ -7,6 +7,7 @@ nvim=v0.11.1
 bottom=0.9.6
 lazygit=0.67.0
 k9s=0.60.0
+helm=4.3.3
 
 # Go tools
 golint=v1.51.2

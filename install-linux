@@ -182,6 +182,22 @@ convert-x86_64() {
 	fi
 )
 
+# helm. not in apt, so use the upstream release.
+(
+	echo "checking helm"
+	helm_version="$(~/.dotfiles/bin/dotfiles-version helm)"
+	if ! [[ "$(helm version --short 2>/dev/null || true)" == "v${helm_version}"* ]]; then
+		cd "$(mktemp -d)"
+		case "$(uname -m)" in
+		aarch64) arch=arm64 ;;
+		x86_64) arch=amd64 ;;
+		*) arch="$(uname -m)" ;;
+		esac
+		curl -fsSL "https://get.helm.sh/helm-v${helm_version}-linux-${arch}.tar.gz" | tar -xz "linux-${arch}/helm"
+		sudo install -m 0755 "linux-${arch}/helm" /usr/local/bin/helm
+	fi
+)
+
 # starship prompt
 (
 	echo "checking starship"
