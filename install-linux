@@ -198,6 +198,22 @@ convert-x86_64() {
 	fi
 )
 
+# opencode. not in apt, so use the upstream release.
+(
+	echo "checking opencode"
+	opencode_version="$(~/.dotfiles/bin/dotfiles-version opencode)"
+	if ! [[ "$(opencode --version 2>/dev/null || true)" == *" v${opencode_version}" ]]; then
+		cd "$(mktemp -d)"
+		case "$(uname -m)" in
+		aarch64) arch=arm64 ;;
+		x86_64) arch=x64 ;;
+		*) arch="$(uname -m)" ;;
+		esac
+		curl -fsSL "https://github.com/anomalyco/opencode/releases/download/v${opencode_version}/opencode-linux-${arch}.tar.gz" | tar -xz opencode
+		sudo install -m 0755 opencode /usr/local/bin/opencode
+	fi
+)
+
 # starship prompt
 (
 	echo "checking starship"

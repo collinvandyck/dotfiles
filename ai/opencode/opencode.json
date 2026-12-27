@@ -1,5 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "autoupdate": false,
   "instructions": [
       "docs/development-standards.md",
       "test/testing-guidelines.md",
