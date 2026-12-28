@@ -24,9 +24,16 @@ export PATH="$HOME/.cargo/bin:$PATH"
 
 # `rustup default stable` alone never updates an installed stable, and the
 # unpinned cargo installs below need a recent rustc. rustup update is
-# networked, so it runs only in --update mode.
+# networked, so it runs in --update mode or before a cargo install.
+stable_updated=0
+update_stable() {
+	if ((!stable_updated)); then
+		rustup update stable
+		stable_updated=1
+	fi
+}
 if ((update)); then
-	rustup update stable
+	update_stable
 fi
 rustup default stable
 rustup component add rust-src rust-analyzer
@@ -34,7 +41,7 @@ rustup target add wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-apple-dar
 
 # rustup toolchain install checks the dist server for a newer nightly, so
 # the fast path installs nightly only when it's absent.
-if ((update)) || ! rustup toolchain list | grep -q '^nightly'; then
+if ((update)) || ! grep -q '^nightly' <<<"$(rustup toolchain list)"; then
 	rustup toolchain install nightly
 fi
 
@@ -92,11 +99,14 @@ crate_installed() {
 #
 # cargo install queries the crates.io index even when the newest version is
 # already installed, so the fast path runs only the installs that are
-# missing (or behind a pin). --update re-runs all of them.
+# missing (or behind a pin). --update re-runs all of them. Before the first
+# install, stable is updated, because the newest release of a crate can need
+# a newer rustc than an old box has.
 cargo_install() {
 	local crate=$1 version=""
 	[[ ${2:-} == "--version" ]] && version=$3
 	if ((update)) || ! crate_installed "$crate" ${version:+"$version"}; then
+		update_stable
 		echo "Installing $crate"
 		cargo install --locked "$@"
 	fi
