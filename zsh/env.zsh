@@ -54,6 +54,7 @@ export PATH=~/.local/bin:$PATH
 export PATH=~/.fzf/bin:$PATH
 export PATH=~/.cargo/bin:$PATH
 export PATH=~/.opencode/bin:$PATH
+export PATH=~/.blood/bin:$PATH
 export PATH=~/code/temporal/temporal-utils/bin:$PATH
 export PATH=~/go/bin:$PATH
 export PATH=/snap/bin:$PATH

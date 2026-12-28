@@ -15,6 +15,7 @@ if [[ -z "${SKIP_APT:-}" ]]; then
 		btop \
 		build-essential \
 		ca-certificates \
+		clang \
 		cmake \
 		curl \
 		direnv \
