@@ -53,7 +53,7 @@
       "WebSearch",
       "mcp__claude_ai_Notion__notion-fetch",
       "mcp__claude_ai_Atlassian",
-      "Bash(/Users/collin/code/gh-markdown-preview/preview.py feedback:*)",
+      "Bash(~/code/gh-markdown-preview/preview.py feedback:*)",
       "Edit(~/code/temporal/temporal-utils/ai/plugins/**)"
     ],
     "deny": [],
@@ -127,7 +127,7 @@
     "dotfiles": {
       "source": {
         "source": "directory",
-        "path": "/Users/collin/.dotfiles/ai/claude/code/plugins"
+        "path": "~/.dotfiles/ai/claude/code/plugins"
       }
     },
     "omesctl": {
