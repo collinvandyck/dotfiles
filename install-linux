@@ -143,12 +143,30 @@ convert-x86_64() {
 		git clone --depth 1 --branch "${nvim_version}" https://github.com/neovim/neovim.git
 		cd neovim
 		make CMAKE_BUILD_TYPE=RelWithDebInfo
+		# files dropped between releases would otherwise stay behind and still be sourced.
+		sudo rm -rf /usr/local/share/nvim/runtime
 		sudo make install
 		sudo cp ~/.dotfiles/bin/exec-nvim /usr/local/bin/vim
 		sudo cp ~/.dotfiles/bin/exec-nvim /usr/local/bin/vi
 		echo "done installing neovim"
 	else
 		echo "nvim check ok"
+	fi
+)
+
+# tree-sitter cli. nvim-treesitter uses it to build parsers.
+(
+	echo "checking tree-sitter"
+	tree_sitter_version="$(~/.dotfiles/bin/dotfiles-version tree-sitter)"
+	if ! [[ "$(tree-sitter --version 2>/dev/null || true)" == "tree-sitter ${tree_sitter_version}"* ]]; then
+		cd "$(mktemp -d)"
+		case "$(uname -m)" in
+		aarch64) arch=arm64 ;;
+		x86_64) arch=x64 ;;
+		*) arch="$(uname -m)" ;;
+		esac
+		curl -fsSL "https://github.com/tree-sitter/tree-sitter/releases/download/v${tree_sitter_version}/tree-sitter-linux-${arch}.gz" | gunzip >tree-sitter
+		sudo install -m 0755 tree-sitter /usr/local/bin/tree-sitter
 	fi
 )
 

@@ -3,7 +3,8 @@
 
 # Core tools
 go=1.26.0
-nvim=v0.11.1
+nvim=v0.13.0
+tree-sitter=0.27.3
 bottom=0.9.6
 lazygit=0.67.0
 k9s=0.60.0
