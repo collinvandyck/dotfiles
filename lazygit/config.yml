@@ -27,22 +27,23 @@ os:
   edit: 'nvim {{filename}}'
   editAtLine: 'nvim +{{line}} {{filename}}'
   editAtLineAndWait: 'nvim +{{line}} {{filename}}'
-
 git:
-
   ignoreWhitespaceInDiffView: true
   commit:
     autoWrapCommitMessages: true
     autoWrapWidth: 80
   #branchLogCmd: git log --graph --color=always --abbrev-commit --decorate --pretty=format:"%C(auto)%h %<(15,trunc)%C(blue)%an %C(auto)%d %s %C(147)%ar" {{branchName}} --
-  branchLogCmd: git ll --first-parent {{branchName}} --
+  branchLogs:
+    - customLogCommand: git ll --first-parent {{branchName}} --
+    - {}
   diffRenderers:
     - colorArg: always
       command: delta --dark --paging=never
     - colorArg: always
       command: delta --dark --paging=never --side-by-side --line-numbers-left-format="" --line-numbers-right-format="│ "
-  allBranchesLogCmds:
-    - git log --graph --color=always --all --abbrev-commit --decorate --pretty=format:'%C(auto)%h %<(10,trunc)%C(blue)%an %<(14)%C(green)%ar %C(auto)%d %s' --
+  allBranchesLogs:
+    - customLogCommand: git log --graph --color=always --all --abbrev-commit --decorate --pretty=format:'%C(auto)%h %<(10,trunc)%C(blue)%an %<(14)%C(green)%ar %C(auto)%d %s' --
+    - {}
 customCommands:
   - context: 'global'
     key: '<c-s>'

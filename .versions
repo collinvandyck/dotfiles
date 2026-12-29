@@ -6,7 +6,7 @@ go=1.26.0
 nvim=v0.13.0
 tree-sitter=0.27.3
 bottom=0.9.6
-lazygit=0.67.0
+lazygit=0.69.0
 k9s=0.60.0
 helm=4.3.3
 
