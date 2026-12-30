@@ -243,6 +243,9 @@ convert-x86_64() {
 	# A personal server that starts at boot. Needs a running systemd, which containers often lack.
 	if [ -d /run/systemd/system ]; then
 		export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+		# Coder's agent runs outside a login session, so nothing else starts the user manager.
+		sudo loginctl enable-linger "$USER"
+		sudo systemctl start "user@$(id -u).service"
 		if ! systemctl --user is-enabled rex.socket &>/dev/null; then
 			rex server install
 		fi
