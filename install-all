@@ -2,6 +2,31 @@
 
 set -euo pipefail
 
+log_dir="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
+log="$log_dir/install-$(date +%Y%m%d-%H%M%S).log"
+mkdir -p "$log_dir"
+
+# tee ignores these signals so that it can still log the message below when the terminal closes.
+exec > >(trap '' HUP INT TERM && exec tee -a "$log") 2>&1
+
+finish() {
+	local status=$?
+	# the terminal may be gone, and a failed write must not replace the exit status
+	set +e
+	if ((status == 0)); then
+		echo "install-all: finished. log: $log"
+	elif ((status > 128)); then
+		echo "install-all: INTERRUPTED (status $status). log: $log"
+	else
+		echo "install-all: FAILED (status $status). log: $log"
+	fi
+	exit "$status"
+}
+trap finish EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
 cd ~/.dotfiles
 
 ~/.dotfiles/install-paths

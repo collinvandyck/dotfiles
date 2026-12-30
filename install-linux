@@ -2,7 +2,8 @@
 
 # Common linux setup for all architectures.
 
-set -eu
+set -eEu
+trap 'echo "${BASH_SOURCE[0]}:$LINENO: failed (status $?): $BASH_COMMAND" >&2' ERR
 
 if [[ -z "${SKIP_APT:-}" ]]; then
 	sudo apt update

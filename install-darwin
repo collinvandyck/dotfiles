@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
 set -euo pipefail
+trap 'echo "${BASH_SOURCE[0]}:$LINENO: failed (status $?): $BASH_COMMAND" >&2' ERR
 
 # add git via xcode cli tools
 if ! command -v git &>/dev/null; then

@@ -6,6 +6,7 @@
 # password, and D-Bus starts the daemon on first use.
 
 set -euo pipefail
+trap 'echo "${BASH_SOURCE[0]}:$LINENO: failed (status $?): $BASH_COMMAND" >&2' ERR
 
 if [[ "$(uname -s)" != Linux || ! -d /run/systemd/system ]]; then
 	echo "oo7: needs Linux with a running systemd, skipping"
