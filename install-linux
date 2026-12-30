@@ -218,6 +218,22 @@ convert-x86_64() {
 	fi
 )
 
+# gcloud, from Google's apt repo so that apt handles updates. mise's gcloud is disabled in mise/config.toml.
+(
+	echo "checking gcloud"
+	if ! dpkg-query -W -f '${Status}' google-cloud-cli-gke-gcloud-auth-plugin 2>/dev/null | grep -q 'ok installed'; then
+		keyring=/usr/share/keyrings/cloud.google.gpg
+		key="$(mktemp)"
+		curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg -o "$key"
+		sudo gpg --batch --yes --dearmor -o "$keyring" "$key"
+		sudo chmod 644 "$keyring"
+		echo "deb [signed-by=$keyring] https://packages.cloud.google.com/apt cloud-sdk main" |
+			sudo tee /etc/apt/sources.list.d/google-cloud-sdk.list >/dev/null
+		sudo apt update
+		sudo apt install -y google-cloud-cli google-cloud-cli-gke-gcloud-auth-plugin
+	fi
+)
+
 # opencode. The installer puts it in ~/.opencode/bin, where opencode can update itself.
 (
 	echo "checking opencode"
