@@ -7,6 +7,9 @@ trap 'echo "${BASH_SOURCE[0]}:$LINENO: failed (status $?): $BASH_COMMAND" >&2' E
 echo "installing fzf"
 [[ ! -d ~/.fzf ]] && git clone --depth 1 https://github.com/junegunn/fzf.git ~/.fzf
 (cd ~/.fzf && git pull) && ~/.fzf/install --no-bash --no-zsh
+# --no-zsh also skips generating ~/.fzf.zsh, which .init.zsh sources for the key bindings.
+# shellcheck disable=SC2016
+[[ -f ~/.fzf.zsh ]] || echo 'eval "$(~/.fzf/bin/fzf --zsh)"' >~/.fzf.zsh
 
 # tmux plugin manager
 echo "installing tpm"

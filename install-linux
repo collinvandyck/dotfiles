@@ -100,6 +100,11 @@ if [[ -z "${SKIP_APT:-}" ]]; then
 fi
 sudo chsh -s "$(which zsh)" "$USER"
 
+# Ubuntu renames these to avoid package conflicts.
+mkdir -p ~/.local/bin
+command -v fdfind &>/dev/null && ln -sf "$(command -v fdfind)" ~/.local/bin/fd
+command -v batcat &>/dev/null && ln -sf "$(command -v batcat)" ~/.local/bin/bat
+
 # for testing binaries on a fresh install
 export PATH="/snap/bin:/usr/local/bin:/usr/local/go/bin:$PATH"
 
