@@ -5,5 +5,11 @@
       "test/testing-guidelines.md",
       "packages/*/AGENTS.md",
       "~/code/temporal/CLAUDE.md"
-  ]
+  ],
+  "mcp": {
+    "exa": {
+      "type": "remote",
+      "url": "https://mcp.exa.ai/mcp"
+    }
+  }
 }
