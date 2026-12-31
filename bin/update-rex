@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+#
+# Upgrades the rex package on Linux.
+#
+#   update-rex [--restart] [channel] [install.sh options]
+#
+# The channel is stable, preview or snapshot. Without one, rex stays on the channel it was installed from.
+#
+# A personal server keeps running the old version until it restarts. --restart does that after the upgrade, which
+# ends every program in its sessions, including this script when it runs in a rex pane.
+
+set -euo pipefail
+
+if [[ $(uname -s) != Linux ]]; then
+	echo "update-rex only works on Linux" >&2
+	exit 1
+fi
+
+restart=false
+dry_run=false
+rest=()
+for arg in "$@"; do
+	case $arg in
+	--restart) restart=true ;;
+	--dry-run)
+		dry_run=true
+		rest+=("$arg")
+		;;
+	*) rest+=("$arg") ;;
+	esac
+done
+
+if [[ ${#rest[@]} -gt 0 && ${rest[0]} != -* ]]; then
+	rest=(--channel "${rest[@]}")
+fi
+
+curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh -s -- "${rest[@]}"
+
+server_version() {
+	local version
+	version=$(rex --autostart=false server status 2>/dev/null | sed -n 's|^version: |rex |p' || true)
+	echo "${version:-not running}"
+}
+
+restart_cmd=(systemctl --user restart rex.service)
+
+echo
+echo "installed: $(rex version | head -1)"
+echo "server:    $(server_version)"
+
+if ! $restart; then
+	echo "To restart the server, ending every program in its sessions: ${restart_cmd[*]}"
+elif $dry_run; then
+	echo "Dry run: would run ${restart_cmd[*]}"
+else
+	echo "restarting the server"
+	"${restart_cmd[@]}"
+	echo "server:    $(server_version)"
+fi
