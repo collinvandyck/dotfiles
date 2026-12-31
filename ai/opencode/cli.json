@@ -1,0 +1,24 @@
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "session": {
+    "sidebar": "auto",
+    "thinking": "show",
+    "tps": true,
+    "image_preview": true
+  },
+  "prompt": {
+    "editor": true
+  },
+  "diffs": {
+    "source": "branch",
+    "tree": true,
+    "wrap": "word"
+  },
+  "attention": {
+    "notifications": true,
+    "sound": true
+  },
+  "terminal": {
+    "title": true
+  }
+}
