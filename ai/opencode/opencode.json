@@ -143,5 +143,19 @@
   "websearch": {
     "provider": "exa"
   },
-  "formatter": true
+  "formatter": true,
+  "mcp": {
+    "servers": {
+      "atomic": {
+        "type": "remote",
+        "url": "https://mcp.atomic.5xx.engineer/mcp",
+        "enabled": true,
+        "oauth": false,
+        "timeout": 60000,
+        "headers": {
+          "Authorization": "Bearer {file:~/.config/atomic/token}"
+        }
+      }
+    }
+  }
 }
